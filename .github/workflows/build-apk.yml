@@ -1,0 +1,56 @@
+name: Build and Release Saturday AI
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Unzip project if needed
+        run: |
+          if [ -f "SaturdayAI-V5.zip" ]; then
+            unzip -o SaturdayAI-V5.zip
+          fi
+          ls -la
+
+      - name: Build Debug APK
+        run: |
+          if [ -f "settings.gradle.kts" ]; then
+            gradle assembleDebug
+          elif [ -f "SaturdayAI-V5/settings.gradle.kts" ]; then
+            cd SaturdayAI-V5 && gradle assembleDebug
+          else
+            echo "ERROR: settings.gradle.kts not found!"
+            find . -maxdepth 3
+            exit 1
+          fi
+
+      - name: Create Release and Upload APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.${{ github.run_number }}
+          name: Saturday AI V5 Build #${{ github.run_number }}
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            SaturdayAI-V5/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
