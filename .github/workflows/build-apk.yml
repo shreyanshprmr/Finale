@@ -26,10 +26,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Unzip project if needed
+      - name: Unzip project
         run: |
-          if [ -f "SaturdayAI-V5.zip" ]; then
-            unzip -o SaturdayAI-V5.zip
+          if [ -f "SaturdayAI-V5-Fixed.zip" ]; then
+            unzip -o SaturdayAI-V5-Fixed.zip
+          else
+            unzip -o "*.zip" || true
           fi
           ls -la
 
@@ -37,8 +39,6 @@ jobs:
         run: |
           if [ -f "settings.gradle.kts" ]; then
             gradle assembleDebug
-          elif [ -f "SaturdayAI-V5/settings.gradle.kts" ]; then
-            cd SaturdayAI-V5 && gradle assembleDebug
           else
             echo "ERROR: settings.gradle.kts not found!"
             find . -maxdepth 3
@@ -50,7 +50,5 @@ jobs:
         with:
           tag_name: v2.${{ github.run_number }}
           name: Saturday AI V5 Build #${{ github.run_number }}
-          files: |
-            app/build/outputs/apk/debug/app-debug.apk
-            SaturdayAI-V5/app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
